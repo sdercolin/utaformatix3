@@ -28,5 +28,5 @@ sealed class IllegalFileException(
 
     class IllegalTsslnFile : IllegalFileException("Cannot parse this file as a tssln file.")
 
-    class IllegalVprxFile : IllegalFileException("Cannot parse this file as a VOCALOID 7 vprx project.")
+    class IllegalVprxFile : IllegalFileException("Cannot parse this file as a vprx file.")
 }

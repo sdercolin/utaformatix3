@@ -30,6 +30,7 @@ import kotlinx.coroutines.await
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.contentOrNull
@@ -200,7 +201,7 @@ object Vprx {
         features: List<FeatureConfig>,
     ): ExportResult {
         val convertPitch = features.contains(Feature.ConvertPitch)
-        val native = if (convertPitch) project.nativeSource() else null
+        val native = project.nativeSource(convertPitch)
         val zip = JsZip()
         zip.file(possibleJsonPaths.first(), generateContent(project, convertPitch, native).toString())
         val option =
@@ -314,9 +315,18 @@ object Vprx {
         val phoneme = note.phoneme?.takeIf { it.isNotBlank() }
         val properties = toMutableMap()
         properties["lyric"] = JsonPrimitive(note.lyric)
-        if (phoneme != null && phoneme != this["phoneme"]?.jsonPrimitive?.contentOrNull) {
-            properties["phoneme"] = JsonPrimitive(phoneme)
-            properties["isProtected"] = JsonPrimitive(true)
+        when {
+            phoneme == null -> {
+                properties["phoneme"] = noteTemplate.getValue("phoneme")
+                properties["isProtected"] = JsonPrimitive(false)
+            }
+            phoneme != this["phoneme"]?.jsonPrimitive?.contentOrNull -> {
+                properties["phoneme"] = JsonPrimitive(phoneme)
+                properties["isProtected"] = JsonPrimitive(true)
+            }
+            note.lyric != this["lyric"]?.jsonPrimitive?.contentOrNull -> {
+                properties["isProtected"] = JsonPrimitive(false)
+            }
         }
         return JsonObject(properties)
     }
@@ -327,7 +337,7 @@ object Vprx {
     )
 
     // Reusing the original tracks keeps voices, expressions and pitch details the shared project model can't hold.
-    private suspend fun Project.nativeSource(): NativeSource? {
+    private suspend fun Project.nativeSource(keepPitch: Boolean): NativeSource? {
         if (format != Format.Vprx) return null
         val file = inputFiles.singleOrNull()?.takeIf { it.extensionName == Format.Vprx.extension } ?: return null
         val (originalTracks, sequence) =
@@ -344,17 +354,21 @@ object Vprx {
             tracks
                 .mapNotNull { track ->
                     val original = originalTracks.getOrNull(track.id) ?: return@mapNotNull null
-                    if (track.pitch != original.pitch) return@mapNotNull null
+                    if (keepPitch && track.pitch != original.pitch) return@mapNotNull null
                     val raw = rawTracks.getOrNull(track.id) ?: return@mapNotNull null
                     val parts =
-                        (raw["parts"] as? JsonArray)?.let { track.rebuildNativeParts(it) } ?: return@mapNotNull null
+                        (raw["parts"] as? JsonArray)?.let { track.rebuildNativeParts(it, keepPitch) }
+                            ?: return@mapNotNull null
                     track.id to JsonObject(raw + mapOf("name" to JsonPrimitive(track.name), "parts" to parts))
                 }.toMap()
         if (nativeTracks.isEmpty()) return null
         return NativeSource(nativeTracks, sequence["voices"] as? JsonArray ?: JsonArray(emptyList()))
     }
 
-    private fun Track.rebuildNativeParts(parts: JsonArray): JsonArray? {
+    private fun Track.rebuildNativeParts(
+        parts: JsonArray,
+        keepPitch: Boolean,
+    ): JsonArray? {
         val notesByTick = notes.associateBy { it.tickOn }.toMutableMap()
         val result =
             parts.map { raw ->
@@ -366,19 +380,29 @@ object Vprx {
                         val original = rawNote.jsonObject
                         val pos = original.getValue("pos").jsonPrimitive.long
                         val note = notesByTick.remove(start + pos) ?: return null
-                        if (original["duration"]?.jsonPrimitive?.longOrNull != note.length ||
-                            original["number"]?.jsonPrimitive?.intOrNull != note.key
-                        ) {
-                            return null
-                        }
+                        if (original["number"]?.jsonPrimitive?.intOrNull != note.key) return null
                         end = maxOf(end, pos + note.length)
-                        original.withLyricAndPhoneme(note)
+                        val exported = original.withLyricAndPhoneme(note).toMutableMap()
+                        exported["duration"] = JsonPrimitive(note.length)
+                        if (!keepPitch) exported.remove("directPitches")
+                        JsonObject(exported)
                     }
                 val duration = maxOf((part["duration"] as? JsonPrimitive)?.longOrNull ?: 0L, end)
-                JsonObject(part + mapOf("duration" to JsonPrimitive(duration), "notes" to JsonArray(exportedNotes)))
+                val properties = part.toMutableMap()
+                properties["duration"] = JsonPrimitive(duration)
+                properties["notes"] = JsonArray(exportedNotes)
+                if (!keepPitch) {
+                    part["controllers"]?.jsonArray?.let { controllers ->
+                        properties["controllers"] = JsonArray(controllers.filterNot { it.isPitchController() })
+                    }
+                }
+                JsonObject(properties)
             }
         return if (notesByTick.isEmpty()) JsonArray(result) else null
     }
+
+    private fun JsonElement.isPitchController() =
+        jsonObject["name"]?.jsonPrimitive?.contentOrNull in pitchControllerNames
 
     private fun Track.exportPitchData(sourceFormat: Format): List<Pair<Long, Double?>> {
         val pitch = pitch ?: return emptyList()
@@ -463,6 +487,7 @@ object Vprx {
     private const val ZERO_PITCH = "ZeroPitch"
     private const val PITCH_BEND_NAME = "pitchBend"
     private const val PITCH_BEND_SENSITIVITY_NAME = "pitchBendSens"
+    private val pitchControllerNames = setOf(PITCH_BEND_NAME, PITCH_BEND_SENSITIVITY_NAME)
     private val possibleJsonPaths =
         listOf(
             "Project/sequence.json",

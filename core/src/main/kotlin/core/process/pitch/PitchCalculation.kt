@@ -60,7 +60,7 @@ private fun Pitch.convertRelativity(
     }
 
 // Samples on both sides of each border keep an interpolated curve intact when converted to relative pitch.
-internal fun Pitch.withNoteBoundaryPoints(notes: List<Note>): Pitch {
+fun Pitch.withNoteBoundaryPoints(notes: List<Note>): Pitch {
     if (!isAbsolute || notes.isEmpty()) return this
     return copy(data = data.withNoteBoundaryPoints(notes.getBorders()))
 }
