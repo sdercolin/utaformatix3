@@ -9,6 +9,8 @@ sealed class ExportNotification {
 
     object PhonemeResetRequiredV5 : ExportNotification()
 
+    object PhonemeResetRequiredV7 : ExportNotification()
+
     object TimeSignatureIgnored : ExportNotification()
 
     object PitchDataExported : ExportNotification()
