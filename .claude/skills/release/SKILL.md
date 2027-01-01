@@ -47,12 +47,12 @@ description: Release a new UtaFormatix version. Bumps APP_VERSION, writes releas
 
 6. **Update the Trello board.**
    - Board: `UtaFormatix feedback` (https://trello.com/b/ylRy2Vft). User feedback lands in **Unchecked**, and the other lists are **TODO**, **WIP**, **Fixed** and **Dropped**.
-   - Use `~/.claude/scripts/trello.sh METHOD /path [name=value ...]`. It reads `TRELLO_KEY` and `TRELLO_TOKEN` from `~/.zshrc`. If the script is missing, ask the user instead of calling the API another way.
+   - Use the Trello MCP tools (`mcp__trello__*`). List IDs: Unchecked `63904c8d828d2c043014190d`, TODO `66893cff998763c68ba06314`, WIP `63904c99f1ea2401f6af9e08`, Fixed `63904c94fc584c013fcf80ab`, Dropped `63904ca33bdcf901f1acbdf6`. If the tools are unavailable, ask the user instead of calling the API another way.
    - Find the cards this release fixes:
      - cards in WIP whose `[Claude] PR: <url>` comment (from the triage-feedback loop) points to a PR in this release;
      - for other fixes, match them against the cards in Unchecked, TODO and WIP (error message, format, symptom).
      Show the matches to the user and wait for approval.
-   - Move each approved card to **Fixed** (`PUT /cards/<id> idList=<Fixed list id>`), and comment `Fixed in <version> (#<PR>): <one-line summary>` (`POST /cards/<id>/actions/comments text=...`).
+   - Move each approved card to **Fixed** with `move_card`, and comment `Fixed in <version> (#<PR>): <one-line summary>` with `add_comment`.
 
 7. **Prepare reporter emails.** Reporters submitted through the feedback form, and their email is in the card description (`Reporter: <email>`).
    - Group the cards moved to Fixed by fix. For each group, write one short email in English:
