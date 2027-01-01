@@ -8,7 +8,7 @@ description: One pass over UtaFormatix feedback (the Trello board and GitHub iss
 One pass = triage, then at most **one** fix attempt. Keep the report at the end short.
 
 ## Tools and rules
-- Trello: `~/.claude/scripts/trello.sh METHOD /path [name=value ...]`. Board `ylRy2Vft`. Lists:
+- Trello: use the Trello MCP tools (`mcp__trello__*`, e.g. `get_cards_by_list_id`, `get_card`, `get_card_comments`, `add_comment`, `move_card`). Board `ylRy2Vft`. Lists:
   - Unchecked `63904c8d828d2c043014190d`
   - TODO `66893cff998763c68ba06314`
   - WIP `63904c99f1ea2401f6af9e08`
