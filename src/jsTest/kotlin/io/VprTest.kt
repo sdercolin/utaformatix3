@@ -40,4 +40,25 @@ class VprTest {
             val actual = Vpr.parse(modified.toFile("sample.vpr"), ImportParams())
             assertEquals(expected.toUfDataJson(), actual.toUfDataJson())
         }
+
+    @Test
+    fun testParseIntegersWrittenAsFloats() =
+        GlobalScope.promise {
+            val source = UfData.parse(fixtureFile("export_source.ufdata"), ImportParams())
+            val blob = Vpr.generate(source, listOf(FeatureConfig.ConvertPitch)).blob
+            val expected = Vpr.parse(blob.toFile("sample.vpr"), ImportParams())
+
+            val zip = JsZip().loadAsync(blob).await()
+            val path = "Project\\sequence.json"
+            val text = zip.file(path)!!.async("string").await() as String
+            val integerField = Regex("\"(begin|end|pos|duration|number|value)\":(-?\\d+)([,}])")
+            val floats = integerField.replace(text, "\"$1\":$2.0$3")
+            check(floats != text)
+            zip.file(path, floats)
+            val option = JsZipOption().also { it.type = "blob" }
+            val modified = zip.generateAsync(option).await() as Blob
+
+            val actual = Vpr.parse(modified.toFile("sample.vpr"), ImportParams())
+            assertEquals(expected.toUfDataJson(), actual.toUfDataJson())
+        }
 }

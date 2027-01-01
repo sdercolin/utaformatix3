@@ -22,9 +22,13 @@ import core.util.readBinary
 import kotlinx.coroutines.await
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
 import org.w3c.files.Blob
 import org.w3c.files.File
+import kotlin.math.abs
 
 object Vpr {
     suspend fun parse(
@@ -132,8 +136,24 @@ object Vpr {
                 null
             }
         val text = requireNotNull(vprEntry).async("string").await() as String
-        return jsonSerializer.decodeFromString(Project.serializer(), text)
+        val element = jsonSerializer.parseToJsonElement(text).withIntegralFloatsAsIntegers()
+        return jsonSerializer.decodeFromJsonElement(Project.serializer(), element)
     }
+
+    // Some VPR files write integer fields as floats (e.g. "begin": 0.0).
+    private fun JsonElement.withIntegralFloatsAsIntegers(): JsonElement =
+        when (this) {
+            is JsonObject -> JsonObject(mapValues { it.value.withIntegralFloatsAsIntegers() })
+            is JsonArray -> JsonArray(map { it.withIntegralFloatsAsIntegers() })
+            is JsonPrimitive -> {
+                val value = if (isString) null else content.takeIf { '.' in it }?.toDoubleOrNull()
+                if (value != null && value % 1.0 == 0.0 && abs(value) < Long.MAX_VALUE) {
+                    JsonPrimitive(value.toLong())
+                } else {
+                    this
+                }
+            }
+        }
 
     suspend fun generate(
         project: core.model.Project,
