@@ -1,5 +1,17 @@
 # UtaFormatix - Release Notes
 
+#### 3.26 (2027.1.1)
+- Add VOCALOID 7 project (.vprx) import and export (thanks @Nic-Richard)
+- Export SynthV phoneme lyrics as phonetic hints in USTX
+- Show output formats in a responsive grid
+- Fix MIDI import when the first tempo or time signature is not at the start
+- Fix notes in the first measure being lost on CCS import
+- Fix ties being lost on MusicXML import when a note has multiple tie tags
+- Fix MusicXML import failing on notes with an empty duration
+- Fix SVP import for concatenated projects
+- Fix NaN pitch on SVP import when vibrato ease length is zero
+- Fix VPR import failing on notes placed before the start of their part
+
 #### 3.25 (2026.11.5)
 - Add TuneLab file (.tlp) support (thanks @Krono159)
 - Fix USTX import failing on files without some optional fields (e.g. phonemizer)
