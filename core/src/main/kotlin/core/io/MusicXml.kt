@@ -190,9 +190,10 @@ object MusicXml {
         partNode.getElementListByTagName("measure").forEachIndexed { index, measureNode ->
             var tickPosition = masterTrackResult.measureBorders[index]
             measureNode.getElementListByTagName("note").forEach { noteNode ->
+                val durationNode = noteNode.getSingleElementByTagNameOrNull("duration")
+                if (durationNode != null && durationNode.innerValueOrNull.isNullOrBlank()) return@forEach
                 val duration =
-                    noteNode
-                        .getSingleElementByTagNameOrNull("duration")
+                    durationNode
                         ?.innerValue
                         ?.toLongOrNull()
                         ?.times(importTickRate)
@@ -250,10 +251,10 @@ object MusicXml {
                 tickPosition += duration
                 notes.add(note)
 
-                when (noteNode.getSingleElementByTagNameOrNull("tie")?.getAttribute("type")) {
-                    "start" -> isInsideNote = true
-                    "stop" -> isInsideNote = false
-                    else -> Unit
+                val tieTypes = noteNode.getElementListByTagName("tie").map { it.getAttribute("type") }
+                when {
+                    "start" in tieTypes -> isInsideNote = true
+                    "stop" in tieTypes -> isInsideNote = false
                 }
             }
         }

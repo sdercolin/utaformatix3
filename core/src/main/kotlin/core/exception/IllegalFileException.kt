@@ -27,4 +27,6 @@ sealed class IllegalFileException(
     class IllegalMidiFile : IllegalFileException("Cannot parse this file as a MIDI file.")
 
     class IllegalTsslnFile : IllegalFileException("Cannot parse this file as a tssln file.")
+
+    class IllegalVprxFile : IllegalFileException("Cannot parse this file as a vprx file.")
 }

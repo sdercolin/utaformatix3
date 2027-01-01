@@ -502,19 +502,19 @@ enum class Strings(
     ),
     ImportFileSubDescription(
         en =
-            "Supported file types: VSQX, VPR, VSQ, MID, USTs," +
+            "Supported file types: VSQX, VPR, VPRX, VSQ, MID, USTs," +
                 " USTX, CCS, MUSICXML, XML, SVP, S5P, DV, PPSF(NT), TSSLN, UFDATA",
         ja =
-            "サポートされているファイル形式：VSQX、VPR、VSQ、MID、UST（複数可）、" +
+            "サポートされているファイル形式：VSQX、VPR、VPRX、VSQ、MID、UST（複数可）、" +
                 "USTX、CCS、MUSICXML、XML、SVP、S5P、DV、PPSF（NT）、TSSLN、UFDATA",
         zhCN =
-            "支持的文件类型：VSQX、VPR、VSQ、MID、UST（允许复数个）、" +
+            "支持的文件类型：VSQX、VPR、VPRX、VSQ、MID、UST（允许复数个）、" +
                 "USTX、CCS、MUSICXML、XML、SVP、S5P、DV、PPSF（NT）、TSSLN、UFDATA",
         ru =
-            "Поддерживаемые форматы файлов: VSQx, VPR, VSQ, MID, UST," +
+            "Поддерживаемые форматы файлов: VSQx, VPR, VPRX, VSQ, MID, UST," +
                 " USTX, CCS, MusicXML, XML, SVP, S5P, DV, PPSF(NT), TSSLN, UFDATA",
         fr =
-            "Types de fichiers pris en charge : VSQX, VPR, VSQ, MID, USTs," +
+            "Types de fichiers pris en charge : VSQX, VPR, VPRX, VSQ, MID, USTs," +
                 " USTX, CCS, MUSICXML, XML, SVP, S5P, DV, PPSF(NT), TSSLN, UFDATA",
     ),
     UnsupportedFileTypeImportError(
@@ -687,6 +687,13 @@ enum class Strings(
         ru = "Проект для VOCALOID5",
         fr = "Projet pour VOCALOID5",
     ),
+    VprxFormatDescription(
+        en = "Project for VOCALOID7",
+        ja = "VOCALOID7 プロジェクト",
+        zhCN = "VOCALOID7 工程",
+        ru = "Проект для VOCALOID7",
+        fr = "Projet pour VOCALOID7",
+    ),
     UstFormatDescription(
         en = "Project for UTAU",
         ja = "UTAU プロジェクト",
@@ -833,6 +840,22 @@ enum class Strings(
         fr =
             "Les phonèmes de toutes les notes ont été réglés sur \"a\". Veuillez utiliser \"Lyrics\" ->" +
                 " \"Convert Phonemes to Match Languages\" dans le menu de VOCALOID5 pour les réinitialiser.",
+    ),
+    ExportNotificationPhonemeResetRequiredV7(
+        en =
+            "Phonemes of all notes were set to \"a\". Please use \"Job\" -> \"Convert Phonemes to Match Language\"" +
+                " in the menu of VOCALOID7 to reset them.",
+        ja =
+            "全てのノートの発音記号が\"a\"に設定されました。" +
+                "VOCALOID7のメニューから「ジョブ」->「発音記号を言語に合わせて変換」機能で発音記号をリセットしてください。",
+        zhCN = "所有音符的音素都被设为了\"a\"。请使用VOCALOID7菜单中的「任务」->「发音符号匹配」功能来重置音素。",
+        ru =
+            "Фонемы всех нот были установлены на \"a\"." +
+                " Пожалуйста, воспользуйтесь \"Job\" -> \"Convert Phonemes to Match Language\"" +
+                " в меню VOCALOID7 чтобы сбросить их.",
+        fr =
+            "Les phonèmes de toutes les notes ont été réglés sur \"a\". Veuillez utiliser \"Job\" ->" +
+                " \"Convert Phonemes to Match Language\" dans le menu de VOCALOID7 pour les réinitialiser.",
     ),
     ExportNotificationTimeSignatureIgnored(
         en = "Could not convert time signatures to the target format.",

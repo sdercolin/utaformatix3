@@ -157,6 +157,7 @@ private val ExportNotification.text: String
                 ExportNotification.PhonemeResetRequiredVSQ -> Strings.ExportNotificationPhonemeResetRequiredVSQ
                 ExportNotification.PhonemeResetRequiredV4 -> Strings.ExportNotificationPhonemeResetRequiredV4
                 ExportNotification.PhonemeResetRequiredV5 -> Strings.ExportNotificationPhonemeResetRequiredV5
+                ExportNotification.PhonemeResetRequiredV7 -> Strings.ExportNotificationPhonemeResetRequiredV7
                 ExportNotification.TimeSignatureIgnored -> Strings.ExportNotificationTimeSignatureIgnored
                 ExportNotification.PitchDataExported -> Strings.ExportNotificationPitchDataExported
                 ExportNotification.DataOverLengthLimitIgnored -> Strings.ExportNotificationDataOverLengthLimitIgnored
